@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কিশোরগঞ্জ রমজান ক্যালেন্ডার ২০২৬</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            background-color: #020617;
+        }
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            color: #fefce8;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        .islamic-pattern {
+            background-image:
+                radial-gradient(circle at top, #1e1b4b 0%, #020617 100%),
+                url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0l4 16 16 4-16 4-4 16-4-16-16-4 16-4z' fill='%236366f1' fill-opacity='0.05'/%3E%3C/svg%3E");
+            background-repeat: no-repeat, repeat;
+            background-size: cover, 80px 80px;
+            background-attachment: fixed, fixed;
+        }
+        .glass-panel {
+            /* Updated Glass tint from Green to Blue/Slate */
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+        }
+        .glow-text {
+            text-shadow: 0 0 15px rgba(251, 191, 36, 0.5);
+        }
+        @keyframes pulse-gold {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.6)); }
+            50% { filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.9)); }
+        }
+        .sun-glow {
+            animation: pulse-gold 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="islamic-pattern">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- Data & Utils (UNCHANGED) ---
+        const RAMADAN_SCHEDULE_2026 = [
+            { "ramadan_day": 1, "tarikh": "১৯ ফেব্রুয়ারি ২০২৬", "bar": "বৃহস্পতিবার", "sehri_end": "5:09", "fajr_start": "5:13", "iftar": "5:55" },
+            { "ramadan_day": 2, "tarikh": "২০ ফেব্রুয়ারি ২০২৬", "bar": "শুক্রবার", "sehri_end": "5:09", "fajr_start": "5:12", "iftar": "5:55" },
+            { "ramadan_day": 3, "tarikh": "২১ ফেব্রুয়ারি ২০২৬", "bar": "শনিবার", "sehri_end": "5:08", "fajr_start": "5:12", "iftar": "5:56" },
+            { "ramadan_day": 4, "tarikh": "২২ ফেব্রুয়ারি ২০২৬", "bar": "রবিবার", "sehri_end": "5:07", "fajr_start": "5:11", "iftar": "5:57" },
+            { "ramadan_day": 5, "tarikh": "২৩ ফেব্রুয়ারি ২০২৬", "bar": "সোমবার", "sehri_end": "5:06", "fajr_start": "5:10", "iftar": "5:57" },
+            { "ramadan_day": 6, "tarikh": "২৪ ফেব্রুয়ারি ২০২৬", "bar": "মঙ্গলবার", "sehri_end": "5:06", "fajr_start": "5:09", "iftar": "5:58" },
+            { "ramadan_day": 7, "tarikh": "২৫ ফেব্রুয়ারি ২০২৬", "bar": "বুধবার", "sehri_end": "5:05", "fajr_start": "5:09", "iftar": "5:58" },
+            { "ramadan_day": 8, "tarikh": "২৬ ফেব্রুয়ারি ২০২৬", "bar": "বৃহস্পতিবার", "sehri_end": "5:04", "fajr_start": "5:08", "iftar": "5:59" },
+            { "ramadan_day": 9, "tarikh": "২৭ ফেব্রুয়ারি ২০২৬", "bar": "শুক্রবার", "sehri_end": "5:03", "fajr_start": "5:07", "iftar": "5:59" },
+            { "ramadan_day": 10, "tarikh": "২৮ ফেব্রুয়ারি ২০২৬", "bar": "শনিবার", "sehri_end": "5:02", "fajr_start": "5:06", "iftar": "6:00" },
+            { "ramadan_day": 11, "tarikh": "০১ মার্চ ২০২৬", "bar": "রবিবার", "sehri_end": "5:02", "fajr_start": "5:05", "iftar": "6:00" },
+            { "ramadan_day": 12, "tarikh": "০২ মার্চ ২০২৬", "bar": "সোমবার", "sehri_end": "5:01", "fajr_start": "5:04", "iftar": "6:01" },
+            { "ramadan_day": 13, "tarikh": "০৩ মার্চ ২০২৬", "bar": "মঙ্গলবার", "sehri_end": "5:00", "fajr_start": "5:03", "iftar": "6:01" },
+            { "ramadan_day": 14, "tarikh": "০৪ মার্চ ২০২৬", "bar": "বুধবার", "sehri_end": "4:59", "fajr_start": "5:03", "iftar": "6:02" },
+            { "ramadan_day": 15, "tarikh": "০৫ মার্চ ২০২৬", "bar": "বৃহস্পতিবার", "sehri_end": "4:58", "fajr_start": "5:02", "iftar": "6:02" },
+            { "ramadan_day": 16, "tarikh": "০৬ মার্চ ২০২৬", "bar": "শুক্রবার", "sehri_end": "4:57", "fajr_start": "5:01", "iftar": "6:03" },
+            { "ramadan_day": 17, "tarikh": "০৭ মার্চ ২০২৬", "bar": "শনিবার", "sehri_end": "4:56", "fajr_start": "5:00", "iftar": "6:03" },
+            { "ramadan_day": 18, "tarikh": "০৮ মার্চ ২০২৬", "bar": "রবিবার", "sehri_end": "4:55", "fajr_start": "4:59", "iftar": "6:04" },
+            { "ramadan_day": 19, "tarikh": "০৯ মার্চ ২০২৬", "bar": "সোমবার", "sehri_end": "4:54", "fajr_start": "4:58", "iftar": "6:04" },
+            { "ramadan_day": 20, "tarikh": "১০ মার্চ ২০২৬", "bar": "মঙ্গলবার", "sehri_end": "4:53", "fajr_start": "4:57", "iftar": "6:05" },
+            { "ramadan_day": 21, "tarikh": "১১ মার্চ ২০২৬", "bar": "বুধবার", "sehri_end": "4:52", "fajr_start": "4:56", "iftar": "6:05" },
+            { "ramadan_day": 22, "tarikh": "১২ মার্চ ২০২৬", "bar": "বৃহস্পতিবার", "sehri_end": "4:51", "fajr_start": "4:55", "iftar": "6:06" },
+            { "ramadan_day": 23, "tarikh": "১৩ মার্চ ২০২৬", "bar": "শুক্রবার", "sehri_end": "4:50", "fajr_start": "4:54", "iftar": "6:06" },
+            { "ramadan_day": 24, "tarikh": "১৪ মার্চ ২০২৬", "bar": "শনিবার", "sehri_end": "4:49", "fajr_start": "4:53", "iftar": "6:06" },
+            { "ramadan_day": 25, "tarikh": "১৫ মার্চ ২০২৬", "bar": "রবিবার", "sehri_end": "4:48", "fajr_start": "4:52", "iftar": "6:07" },
+            { "ramadan_day": 26, "tarikh": "১৬ মার্চ ২০২৬", "bar": "সোমবার", "sehri_end": "4:47", "fajr_start": "4:51", "iftar": "6:07" },
+            { "ramadan_day": 27, "tarikh": "১৭ মার্চ ২০২৬", "bar": "মঙ্গলবার", "sehri_end": "4:46", "fajr_start": "4:50", "iftar": "6:08" },
+            { "ramadan_day": 28, "tarikh": "১৮ মার্চ ২০২৬", "bar": "বুধবার", "sehri_end": "4:45", "fajr_start": "4:49", "iftar": "6:08" },
+            { "ramadan_day": 29, "tarikh": "১৯ মার্চ ২০২৬", "bar": "বৃহস্পতিবার", "sehri_end": "4:44", "fajr_start": "4:48", "iftar": "6:09" },
+            { "ramadan_day": 30, "tarikh": "২০ মার্চ ২০২৬", "bar": "শুক্রবার", "sehri_end": "4:43", "fajr_start": "4:47", "iftar": "6:09" }
+        ];
+
+        const SPIRITUAL_INSIGHTS = [
+            { verse: "রোজা ঢাল স্বরূপ।", reflection: "সহিহ বুখারি: ১৯০৪ - রোজা মানুষকে পাপাচার থেকে রক্ষা করে যেমন ঢাল যুদ্ধের ময়দানে রক্ষা করে।" },
+            { verse: "তোমাদের মধ্যে যে রমজান মাস পায়, সে যেন রোজা রাখে।", reflection: "সূরা আল-বাকারা: ১৮৫ - এটি আল্লাহর নির্দেশ এবং মুমিনের জন্য এক মহা সুযোগ।" },
+            { verse: "রোজাদারের মুখের গন্ধ আল্লাহর কাছে মিশকের চেয়েও প্রিয়।", reflection: "সহিহ বুখারি: ১৯০৭ - ইবাদতের ক্লান্তিও আল্লাহর কাছে অত্যন্ত সম্মানজনক।" },
+            { verse: "রমজান মাসে জান্নাতের দরজাগুলো খুলে দেওয়া হয়।", reflection: "সহিহ বুখারি: ১৮৯৯ - এই মাসে রহমত ও মাগফিরাতের অফুরন্ত ধারা প্রবাহিত হয়।" },
+            { verse: "ঈমানের সাথে রমজানের রোজা রাখলে পূর্বের গুনাহ ক্ষমা করা হয়।", reflection: "সহিহ বুখারি: ১৯০১ - আত্মশুদ্ধি ও ক্ষমার শ্রেষ্ঠ সময় হলো রমজান।" },
+            { verse: "সেহরি খাও, কারণ সেহরিতে বরকত রয়েছে।", reflection: "সহিহ বুখারি: ১৯২৩ - সুন্নত পালনের মাধ্যমেই বরকত হাসিল হয়।" },
+            { verse: "রোজা শুধু আল্লাহর জন্য, তিনি নিজে এর প্রতিদান দিবেন।", reflection: "সহিহ মুসলিম: ১১৫১ - এটি আল্লাহর সাথে বান্দার এক গোপন ইবাদত।" },
+            { verse: "রোজাদারের দোয়া ইফতারের সময় কবুল হয়।", reflection: "ইবনে মাজাহ: ১৭৫৩ - ইফতারের পূর্বমুহূর্ত বিনয় ও দোয়ার শ্রেষ্ঠ সময়।" },
+            { verse: "রমজান ধৈর্যের মাস, আর ধৈর্যের প্রতিদান হলো জান্নাত।", reflection: "মিশকাতুল মাসাবিহ - নিজেকে সংবরণ করাই প্রকৃত সিয়াম।" },
+            { verse: "কুরআন নাজিল হয়েছে রমজান মাসে।", reflection: "সূরা আল-বাকারা: ১৮৫ - এই মাস কুরআনের মাস, তাই বেশি বেশি তিলাওয়াত করা উচিত।" }
+        ];
+
+        const timeToDecimal = (timeStr, isPM = false) => {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            const adjustedHours = isPM && hours < 12 ? hours + 12 : hours;
+            return adjustedHours + minutes / 60;
+        };
+
+        const hourToAngle = (hour) => (hour * 15) % 360;
+
+        const getCurrentDecimalTime = () => {
+            const now = new Date();
+            return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+        };
+
+        const polarToCartesian = (centerX, centerY, radius, angleInDegrees) => {
+            const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
+            return {
+                x: centerX + radius * Math.cos(angleInRadians),
+                y: centerY + radius * Math.sin(angleInRadians),
+            };
+        };
+
+        const describeArc = (x, y, radius, startAngle, endAngle) => {
+            const start = polarToCartesian(x, y, radius, endAngle);
+            const end = polarToCartesian(x, y, radius, startAngle);
+            const arcSweep = (endAngle - startAngle + 360) % 360 <= 180 ? "0" : "1";
+            return ["M", start.x, start.y, "A", radius, radius, 0, arcSweep, 0, end.x, end.y, "L", x, y, "Z"].join(" ");
+        };
+
+        // --- Components ---
+
+        const SunDial = ({ sehriEnd, fajrStart, iftarTime }) => {
+            const [currentTime, setCurrentTime] = useState(getCurrentDecimalTime());
+
+            useEffect(() => {
+                const timer = setInterval(() => setCurrentTime(getCurrentDecimalTime()), 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            const sehriDec = timeToDecimal(sehriEnd, false);
+            const iftarDec = timeToDecimal(iftarTime, true);
+            const fajrDec = timeToDecimal(fajrStart, false);
+
+            const sehriAngle = hourToAngle(sehriDec);
+            const fajrAngle = hourToAngle(fajrDec);
+            const iftarAngle = hourToAngle(iftarDec);
+            const sunAngle = hourToAngle(currentTime);
+
+            const isDay = currentTime >= sehriDec && currentTime <= iftarDec;
+
+            const sunPos = polarToCartesian(100, 100, 72, sunAngle);
+            const sehriPos = polarToCartesian(100, 100, 88, sehriAngle);
+            const fajrPos = polarToCartesian(100, 100, 88, fajrAngle);
+            const iftarPos = polarToCartesian(100, 100, 88, iftarAngle);
+
+            return (
+                <div className="relative w-full max-w-[380px] aspect-square mx-auto">
+                    <svg viewBox="0 0 200 200" className="w-full h-full">
+                        <defs>
+                            <radialGradient id="sunGradient">
+                                <stop offset="0%" stopColor="#fff7ed" />
+                                <stop offset="60%" stopColor="#fbbf24" />
+                                <stop offset="100%" stopColor="#f59e0b" />
+                            </radialGradient>
+                            <radialGradient id="sunHalo">
+                                <stop offset="0%" stopColor="#fbbf24" />
+                                <stop offset="100%" stopColor="transparent" />
+                            </radialGradient>
+                            <radialGradient id="dialGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stopColor={isDay ? "#fbbf24" : "#4338ca"} stopOpacity="0.15" />
+                                <stop offset="100%" stopColor="transparent" stopOpacity="0" />
+                            </radialGradient>
+                        </defs>
+
+                        <circle cx="100" cy="100" r="80" fill="url(#dialGlow)" />
+                        <path d={describeArc(100, 100, 80, iftarAngle, sehriAngle)} fill="#020617" fillOpacity="0.6" />
+                        <path d={describeArc(100, 100, 80, sehriAngle, iftarAngle)} fill="#c7d2fe" fillOpacity="0.05" />
+                        {/* Changed dial strokes from green to indigo/cyan */}
+                        <circle cx="100" cy="100" r="92" fill="none" stroke="#6366f1" strokeWidth="0.5" strokeOpacity="0.2" />
+                        <circle cx="100" cy="100" r="82" fill="none" stroke="#6366f1" strokeWidth="4" strokeOpacity="0.05" />
+
+                        {[...Array(24)].map((_, i) => (
+                            <line key={i} x1="100" y1="8" x2="100" y2="14" 
+                                  stroke={i % 6 === 0 ? "#fbbf24" : "#22d3ee"} 
+                                  strokeWidth={i % 6 === 0 ? "1.5" : "0.5"} 
+                                  strokeOpacity={i % 6 === 0 ? "0.8" : "0.3"} 
+                                  transform={`rotate(${i * 15} 100 100)`} />
+                        ))}
+
+                        <circle cx="100" cy="100" r="72" fill="none" stroke="white" strokeWidth="0.5" strokeOpacity="0.1" strokeDasharray="4,4" />
+
+                        <g transform={`translate(${sehriPos.x - 6}, ${sehriPos.y - 6})`}>
+                            <circle cx="6" cy="6" r="9" fill="#ef4444" fillOpacity="0.2" />
+                            <path d="M4 2 A4 4 0 1 1 10 8 A4 4 0 0 0 4 2" fill="#fca5a5" />
+                        </g>
+                        <g transform={`translate(${fajrPos.x - 6}, ${fajrPos.y - 6})`}>
+                            <circle cx="6" cy="6" r="9" fill="#3b82f6" fillOpacity="0.2" />
+                            <circle cx="6" cy="6" r="3" fill="#93c5fd" />
+                            <path d="M6 1 L6 3 M6 9 L6 11 M1 6 L3 6 M9 6 L11 6" stroke="#93c5fd" strokeWidth="0.5" />
+                        </g>
+                        <g transform={`translate(${iftarPos.x - 6}, ${iftarPos.y - 6})`}>
+                            <circle cx="6" cy="6" r="9" fill="#fbbf24" fillOpacity="0.2" />
+                            <path d="M4 3 A4 4 0 1 1 9 8 A3.5 3.5 0 0 0 4 3" fill="#fbbf24" />
+                        </g>
+
+                        <g className="sun-glow">
+                            <circle cx={sunPos.x} cy={sunPos.y} r={isDay ? 8 : 6} fill={isDay ? "url(#sunGradient)" : "#94a3b8"} />
+                            {isDay && <circle cx={sunPos.x} cy={sunPos.y} r="12" fill="url(#sunHalo)" opacity="0.4" />}
+                            {isDay && [...Array(8)].map((_, i) => (
+                                <line key={i} x1={sunPos.x} y1={sunPos.y - 12} x2={sunPos.x} y2={sunPos.y - 15} stroke="#fbbf24" strokeWidth="1.5" strokeLinecap="round" transform={`rotate(${i * 45} ${sunPos.x} ${sunPos.y})`} />
+                            ))}
+                            {!isDay && <circle cx={sunPos.x + 2} cy={sunPos.y - 2} r="6" fill="#020617" />}
+                        </g>
+                    </svg>
+
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+                        <div className={`text-4xl md:text-5xl font-bold transition-colors duration-1000 ${isDay ? 'text-white' : 'text-blue-100'} glow-text tracking-tighter`}>
+                            {new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', hour12: false })}
+                        </div>
+                        <div className={`text-[10px] font-bold uppercase tracking-[0.2em] mt-1 opacity-80 transition-colors duration-1000 ${isDay ? 'text-amber-400' : 'text-cyan-400'}`}>
+                            কিশোরগঞ্জ সময়
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [selectedDay, setSelectedDay] = useState(1);
+
+            useEffect(() => {
+                const today = new Date();
+                const currentYear = today.getFullYear();
+                const currentMonth = today.getMonth();
+                const currentDate = today.getDate();
+
+                if (currentYear === 2026) {
+                    if (currentMonth === 1 && currentDate >= 19) {
+                        setSelectedDay(currentDate - 19 + 1);
+                    } else if (currentMonth === 2 && currentDate <= 20) {
+                        setSelectedDay(10 + currentDate);
+                    }
+                }
+            }, []);
+
+            const currentDayData = useMemo(() => 
+                RAMADAN_SCHEDULE_2026.find(d => d.ramadan_day === selectedDay) || RAMADAN_SCHEDULE_2026[0]
+            , [selectedDay]);
+
+            const dailyInsight = useMemo(() => 
+                SPIRITUAL_INSIGHTS[(selectedDay - 1) % SPIRITUAL_INSIGHTS.length]
+            , [selectedDay]);
+
+            return (
+                <div className="max-w-7xl mx-auto px-4 py-8 md:py-12 space-y-12">
+                    <header className="text-center space-y-2 relative">
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-24 bg-indigo-500/20 blur-[100px] -z-10"></div>
+                        <h1 className="text-5xl md:text-7xl font-bold text-amber-400 drop-shadow-2xl glow-text italic">রমজান ২০২৬</h1>
+                        {/* Changed subtitle text color from Emerald to Cyan/Blue */}
+                        <p className="text-cyan-100 text-lg opacity-90 font-medium tracking-wide">শান্তি ও আত্মশুদ্ধির পবিত্র মাস</p>
+                    </header>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                        <div className="lg:col-span-5 flex flex-col space-y-6">
+                            <div className="glass-panel p-8 rounded-[2rem] flex flex-col items-center justify-between flex-grow transition-all duration-500 hover:shadow-indigo-900/20">
+                                <div className="w-full flex justify-between items-start mb-4">
+                                    <div className="bg-amber-400/10 border border-amber-400/20 px-4 py-1 rounded-full">
+                                        <span className="text-amber-300 font-bold text-lg">রমজান {selectedDay}</span>
+                                    </div>
+                                    <div className="text-right">
+                                        {/* Updated label colors to Cyan */}
+                                        <span className="text-cyan-300 text-xs font-bold uppercase tracking-widest block">স্থান</span>
+                                        <span className="text-white font-semibold flex items-center gap-1">কিশোরগঞ্জ</span>
+                                    </div>
+                                </div>
+
+                                <SunDial sehriEnd={currentDayData.sehri_end} fajrStart={currentDayData.fajr_start} iftarTime={currentDayData.iftar} />
+
+                                <div className="w-full text-center mb-6">
+                                    <p className="text-amber-100 font-bold text-xl">{currentDayData.tarikh}</p>
+                                    <p className="text-cyan-200/80 text-sm">{currentDayData.bar}</p>
+                                </div>
+
+                                <div className="w-full flex flex-col gap-4">
+                                    {/* Sehri Card - Kept Blue but deepened */}
+                                    <div className="relative overflow-hidden bg-gradient-to-br from-indigo-950/80 to-slate-900/40 backdrop-blur-xl p-6 rounded-[2.5rem] border border-indigo-500/30 shadow-2xl transition-all hover:scale-[1.02]">
+                                        <div className="flex justify-between items-center relative z-10">
+                                            <div className="space-y-1">
+                                                <div className="text-indigo-300 text-xs font-bold uppercase tracking-widest">সেহরি শেষ</div>
+                                                <div className="text-4xl font-black text-white tracking-tighter glow-text">{currentDayData.sehri_end} AM</div>
+                                            </div>
+                                            <div className="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center border border-indigo-400/30">
+                                               <svg className="w-6 h-6 text-indigo-100" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" /></svg>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Iftar Card - Kept Amber/Orange */}
+                                    <div className="relative overflow-hidden bg-gradient-to-br from-amber-950/80 to-orange-900/40 backdrop-blur-xl p-6 rounded-[2.5rem] border border-amber-500/30 shadow-2xl transition-all hover:scale-[1.02]">
+                                        <div className="flex justify-between items-center relative z-10">
+                                            <div className="space-y-1">
+                                                <div className="text-amber-300 text-xs font-bold uppercase tracking-widest">ইফতার সময়</div>
+                                                <div className="text-4xl font-black text-white tracking-tighter glow-text">{currentDayData.iftar} PM</div>
+                                            </div>
+                                            <div className="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center border border-amber-400/30">
+                                                <svg className="w-6 h-6 text-amber-100" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="glass-panel p-6 rounded-[2rem] border-amber-500/20 text-center space-y-3">
+                                <p className="text-lg md:text-xl font-bold text-amber-100 leading-snug">"{dailyInsight.verse}"</p>
+                                {/* Changed reflection text from Emerald to Cyan/Blue-grey */}
+                                <p className="text-cyan-200 text-xs italic opacity-80 leading-relaxed px-4">{dailyInsight.reflection}</p>
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-7 space-y-6">
+                            <div className="glass-panel p-8 rounded-[2rem] h-full shadow-inner">
+                                <div className="flex items-center justify-between mb-8">
+                                    <h2 className="text-2xl font-bold text-amber-200">পূর্ণাঙ্গ ক্যালেন্ডার</h2>
+                                </div>
+                                <div className="grid grid-cols-5 sm:grid-cols-6 gap-3 md:gap-5">
+                                    {RAMADAN_SCHEDULE_2026.map((day) => (
+                                        // Updated Button logic: 
+                                        // Active: Amber BG + Indigo Text
+                                        // Inactive: White/5 BG + Cyan Text
+                                        <button key={day.ramadan_day} onClick={() => setSelectedDay(day.ramadan_day)} className={`relative transition-all duration-500 rounded-3xl p-1 flex flex-col items-center justify-center aspect-square ${selectedDay === day.ramadan_day ? 'bg-amber-400 shadow-[0_10px_30px_rgba(251,191,36,0.3)] -translate-y-2' : 'bg-white/5 hover:bg-white/10 border border-white/5'}`}>
+                                            <span className={`text-2xl md:text-3xl font-black ${selectedDay === day.ramadan_day ? 'text-indigo-950' : 'text-amber-400'}`}>{day.ramadan_day}</span>
+                                            <span className={`text-[9px] uppercase font-bold tracking-widest ${selectedDay === day.ramadan_day ? 'text-indigo-900' : 'text-cyan-400'}`}>রমজান</span>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {/* Updated Bottom info box to Dark Indigo/Slate */}
+                                <div className="mt-12 p-6 rounded-3xl bg-indigo-950/40 border border-indigo-800/50 space-y-4">
+                                    <div>
+                                        <h3 className="text-amber-200 font-bold">ইফতারের নিয়ত</h3>
+                                        <p className="text-xs text-cyan-200/80 leading-relaxed italic">আল্লাহুম্মা লাকা সুমতু ওয়া আলা রিজকিকা আফতারতু।</p>
+                                    </div>
+                                    <div className="h-px bg-indigo-800/30"></div>
+                                    <div>
+                                        <h3 className="text-amber-200 font-bold">সেহরির দোয়া</h3>
+                                        <p className="text-xs text-cyan-200/80 leading-relaxed italic">নাওয়াইতু আন আসুমা গাদাম মিন শাহরি রামাদানাল মুবারকি ফাউজা লিকা ইয়া আল্লাহ।</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <footer className="text-center py-12">
+                        <div className="flex flex-col items-center space-y-4">
+                            {/* Updated Footer text color */}
+                            <p className="text-indigo-300/50 text-xs font-bold tracking-widest uppercase">&copy; ২০২৬ রমজান মুবারক - কিশোরগঞ্জ জেলা ক্যালেন্ডার</p>
+                            <p className="text-amber-400/70 text-sm font-medium">Designed with ❤️ by <span className="text-amber-400 font-bold glow-text">Jisan</span></p>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
